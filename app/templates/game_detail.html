@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }} · LudoClub{% endblock %}
+{% block content %}
+<section class="panel stack">
+    <header>
+        <div>
+            <p class="eyebrow">Game detail</p>
+            <h2>{{ game.title }}</h2>
+            <p class="muted">{{ game.publisher }} · {{ game.designer }}</p>
+        </div>
+        {% if current_user.is_authenticated %}
+            <form class="inline" method="post" action="{{ url_for('main.borrow_game', game_id=game.id) }}">
+                <label>
+                    Days
+                    <input type="number" name="loan_days" min="1" max="30" value="7">
+                </label>
+                <button class="btn" type="submit" {% if game.available_copies == 0 %}disabled{% endif %}>
+                    {% if game.available_copies == 0 %}On loan{% else %}Borrow{% endif %}
+                </button>
+            </form>
+        {% else %}
+            <a class="btn" href="{{ url_for('auth.login') }}">Sign in to borrow</a>
+        {% endif %}
+    </header>
+
+    <div class="game-meta">
+        <div>
+            <h3>Overview</h3>
+            <p>{{ game.description }}</p>
+            <ul class="tags">
+                {% for tag in (game.keywords or '').split(',') if tag %}
+                    <li>{{ tag.strip() }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="specs">
+            <div><span>Players</span><strong>{{ game.min_players }}-{{ game.max_players or '∞' }}</strong></div>
+            <div><span>Play time</span><strong>{{ game.play_time or '—' }} min</strong></div>
+            <div><span>Difficulty</span><strong>{{ game.difficulty or 'casual' }}</strong></div>
+            <div><span>Copies</span><strong>{{ game.available_copies }}/{{ game.total_copies }}</strong></div>
+        </div>
+    </div>
+
+    <section>
+        <header class="stacked">
+            <h3> Comments </h3>
+            {% if user_can_comment %}
+                <form method="post" action="{{ url_for('main.add_comment', game_id=game.id) }}" class="comment-form">
+                    <textarea name="content" rows="3" placeholder="Share tips, best player counts, house rules…"></textarea>
+                    <button class="btn" type="submit">Post comment</button>
+                </form>
+            {% elif current_user.is_authenticated %}
+                <p class="muted">Borrow this game once to unlock commenting.</p>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Sign in to join the conversation.</a>
+            {% endif %}
+        </header>
+
+        <ul class="comment-list">
+            {% for comment in comments %}
+                <li>
+                    <strong>{{ comment.user.name }}</strong>
+                    <span class="sub">{{ comment.created_at.strftime('%b %d, %Y') }}</span>
+                    <p>{{ comment.content }}</p>
+                </li>
+            {% else %}
+                <p class="muted">No comments yet.</p>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <header>
+            <h3>Game nights</h3>
+            {% if current_user.is_authenticated %}
+                <a class="ghost" href="{{ url_for('main.new_game_night', game_id=game.id) }}">Plan a night</a>
+            {% endif %}
+        </header>
+        <ul class="list plain">
+            {% for night in nights %}
+                <li>
+                    <strong>{{ night.title }}</strong> · {{ night.scheduled_for.strftime('%b %d · %H:%M') }}
+                    <span class="sub">{{ night.location }} · {{ night.attendee_count }} joined</span>
+                    {% if current_user.is_authenticated %}
+                        <form method="post" action="{{ url_for('main.join_game_night', night_id=night.id) }}">
+                            <button class="ghost" type="submit">Join</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% else %}
+                <p class="muted">No events scheduled for this game yet.</p>
+            {% endfor %}
+        </ul>
+    </section>
+</section>
+{% endblock %}

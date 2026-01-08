@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Plan Game Night · LudoClub{% endblock %}
+{% block content %}
+<section class="panel compact">
+    <h2>Plan a game night</h2>
+    <form method="post" class="stacked">
+        <label>
+            Game
+            <select name="game_id" required>
+                <option value="">Select a game</option>
+                {% for game in games %}
+                    <option value="{{ game.id }}" {% if selected_game and selected_game.id == game.id %}selected{% endif %}>{{ game.title }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Title
+            <input type="text" name="title" required placeholder="Cozy Euro Night">
+        </label>
+        <label>
+            Description
+            <textarea name="description" rows="3" placeholder="Snacks provided, rules taught"></textarea>
+        </label>
+        <label>
+            Location
+            <input type="text" name="location" required placeholder="Clubhouse, Room B">
+        </label>
+        <label>
+            Scheduled for
+            <input type="datetime-local" name="scheduled_for" required>
+        </label>
+        <button class="btn" type="submit">Create game night</button>
+    </form>
+</section>
+{% endblock %}

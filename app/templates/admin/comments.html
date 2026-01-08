@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin · Comments{% endblock %}
+{% block content %}
+<section class="panel stack">
+    <header>
+        <h2>Moderate comments</h2>
+        <a class="ghost" href="{{ url_for('admin.dashboard') }}">Admin home</a>
+    </header>
+    <ul class="comment-list admin">
+        {% for comment in comments %}
+            <li>
+                <div>
+                    <strong>{{ comment.user.name }}</strong>
+                    <span class="sub">{{ comment.game.title }} · {{ comment.created_at.strftime('%b %d, %Y') }}</span>
+                    <p>{{ comment.content }}</p>
+                </div>
+                <form method="post" action="{{ url_for('admin.delete_comment', comment_id=comment.id) }}">
+                    <button class="ghost" type="submit">Delete</button>
+                </form>
+            </li>
+        {% else %}
+            <p class="muted">No comments to review.</p>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

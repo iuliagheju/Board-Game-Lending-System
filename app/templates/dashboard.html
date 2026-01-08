@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · LudoClub{% endblock %}
+{% block content %}
+<section class="panel stack">
+    <header>
+        <div>
+            <p class="eyebrow">Welcome back</p>
+            <h2>{{ current_user.name }}</h2>
+        </div>
+        <a class="btn" href="{{ url_for('main.game_nights') }}">Upcoming nights</a>
+    </header>
+
+    <div class="dashboard-grid">
+        <div>
+            <h3>Active loans</h3>
+            {% if active_loans %}
+                <ul class="list">
+                    {% for loan in active_loans %}
+                        <li>
+                            <div>
+                                <strong>{{ loan.game.title }}</strong>
+                                <span class="sub">Due {{ loan.due_date.strftime('%b %d, %Y') }}</span>
+                            </div>
+                            <form method="post" action="{{ url_for('main.return_loan', loan_id=loan.id) }}">
+                                <button class="ghost" type="submit">Return</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">No active loans yet. Borrow one from the library.</p>
+            {% endif %}
+        </div>
+        <div>
+            <h3>Recent activity</h3>
+            {% if completed_loans %}
+                <ul class="list plain">
+                    {% for loan in completed_loans %}
+                        <li>
+                            Returned {{ loan.game.title }} on {{ loan.returned_at.strftime('%b %d, %Y') if loan.returned_at else 'N/A' }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">Once you return games, you will see the history here.</p>
+            {% endif %}
+        </div>
+        <div>
+            <h3>Your game nights</h3>
+            {% if nights %}
+                <ul class="list plain">
+                    {% for night in nights %}
+                        <li>
+                            <strong>{{ night.title }}</strong> · {{ night.scheduled_for.strftime('%b %d, %H:%M') }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">Plan a game night from any game page.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

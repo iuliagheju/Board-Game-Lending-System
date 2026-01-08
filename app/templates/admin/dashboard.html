@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin · LudoClub{% endblock %}
+{% block content %}
+<section class="panel stack">
+    <header>
+        <h2>Admin overview</h2>
+        <div class="pill tiny">Administrator</div>
+    </header>
+    <div class="stat-grid">
+        <article>
+            <span class="label">Members</span>
+            <strong>{{ total_members }}</strong>
+        </article>
+        <article>
+            <span class="label">Games</span>
+            <strong>{{ total_games }}</strong>
+        </article>
+        <article>
+            <span class="label">Active loans</span>
+            <strong>{{ open_loans }}</strong>
+        </article>
+        <article>
+            <span class="label">Overdue</span>
+            <strong class="warning-text">{{ overdue_loans }}</strong>
+        </article>
+    </div>
+    <div class="admin-links">
+        <a href="{{ url_for('admin.manage_games') }}">Manage games</a>
+        <a href="{{ url_for('admin.manage_loans') }}">Manage loans</a>
+        <a href="{{ url_for('admin.moderate_comments') }}">Moderate comments</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin · Games{% endblock %}
+{% block content %}
+<section class="panel stack">
+    <header>
+        <h2>Library catalog</h2>
+        <a class="ghost" href="{{ url_for('admin.dashboard') }}">Back to admin</a>
+    </header>
+    <form method="post" class="grid two">
+        <label>Title<input type="text" name="title" required></label>
+        <label>Publisher<input type="text" name="publisher"></label>
+        <label>Designer<input type="text" name="designer"></label>
+        <label>Keywords<input type="text" name="keywords" placeholder="co-op, filler, party"></label>
+        <label>Min players<input type="number" name="min_players" min="1" value="1"></label>
+        <label>Max players<input type="number" name="max_players" min="1"></label>
+        <label>Play time (minutes)<input type="text" name="play_time" placeholder="45"></label>
+        <label>Difficulty<input type="text" name="difficulty" placeholder="light"></label>
+        <label>Total copies<input type="number" name="total_copies" min="1" value="1"></label>
+        <label>Description<textarea name="description" rows="3"></textarea></label>
+        <button class="btn" type="submit">Add game</button>
+    </form>
+
+    <div class="card-grid">
+        {% for game in games %}
+            <article class="card compact">
+                <h3>{{ game.title }}</h3>
+                <p>{{ game.description[:120] }}{% if game.description and game.description|length > 120 %}…{% endif %}</p>
+                <p class="muted">Copies: {{ game.total_copies }} · Available: {{ game.available_copies }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

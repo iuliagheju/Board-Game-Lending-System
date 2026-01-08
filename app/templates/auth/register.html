@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Join LudoClub{% endblock %}
+{% block content %}
+<section class="panel compact">
+    <h2>Create an account</h2>
+    <form method="post" class="stacked">
+        <label>Name<input type="text" name="name" required></label>
+        <label>Email<input type="email" name="email" required></label>
+        <label>Password<input type="password" name="password" required minlength="6"></label>
+        <label>Confirm password<input type="password" name="confirm_password" required minlength="6"></label>
+        <button class="btn" type="submit">Join</button>
+    </form>
+    <p class="muted">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>.</p>
+</section>
+{% endblock %}

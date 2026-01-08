@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}LudoClub · Lending Community{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Community Lending</p>
+        <h1>Find your next board game night.</h1>
+        <p class="lede">Browse curated titles, borrow them with a tap, and coordinate game nights with the rest of the club.</p>
+        <div class="hero-actions">
+            <a class="btn" href="{{ url_for('main.list_games') }}">Explore the library</a>
+            {% if not current_user.is_authenticated %}
+                <a class="ghost" href="{{ url_for('auth.register') }}">Join the club</a>
+            {% else %}
+                <a class="ghost" href="{{ url_for('main.dashboard') }}">Your dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="stats-panel">
+        <div>
+            <span class="metric">{{ total_games }}</span>
+            <span class="label">games ready to loan</span>
+        </div>
+        <div>
+            <span class="metric">{{ active_loans }}</span>
+            <span class="label">active loans</span>
+        </div>
+        <div>
+            <span class="metric">{{ upcoming_nights }}</span>
+            <span class="label">game nights scheduled</span>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <header>
+        <h2>Fresh arrivals</h2>
+        <a href="{{ url_for('main.list_games') }}">View all</a>
+    </header>
+    <div class="card-grid">
+        {% for game in highlight_games %}
+            <article class="card">
+                <div class="pill tiny {% if game.available_copies > 0 %}success{% else %}warning{% endif %}">
+                    {% if game.available_copies > 0 %}Available{% else %}On loan{% endif %}
+                </div>
+                <h3>{{ game.title }}</h3>
+                <p>{{ game.description[:140] }}{% if game.description and game.description|length > 140 %}…{% endif %}</p>
+                <footer>
+                    <span>{{ game.min_players }}-{{ game.max_players }} players</span>
+                    <a href="{{ url_for('main.game_detail', game_id=game.id) }}">Details</a>
+                </footer>
+            </article>
+        {% else %}
+            <p>No games yet. Seed the database to get started.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Admin · Loans{% endblock %}
+{% block content %}
+<section class="panel stack">
+    <header>
+        <h2>Loan control</h2>
+        <a class="ghost" href="{{ url_for('admin.dashboard') }}">Admin home</a>
+    </header>
+    <form method="post" class="grid three">
+        <label>Member
+            <select name="user_id" required>
+                <option value="">Select member</option>
+                {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Game
+            <select name="game_id" required>
+                <option value="">Select game</option>
+                {% for game in games %}
+                    <option value="{{ game.id }}">{{ game.title }} ({{ game.available_copies }} free)</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Days<input type="number" name="loan_days" min="1" value="7"></label>
+        <button class="btn" type="submit">Create loan</button>
+    </form>
+
+    <h3>Active loans</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Game</th>
+                <th>Member</th>
+                <th>Due</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in active_loans %}
+                <tr>
+                    <td>{{ loan.game.title }}</td>
+                    <td>{{ loan.user.name }}</td>
+                    <td>{{ loan.due_date.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.close_loan', loan_id=loan.id) }}">
+                            <button class="ghost" type="submit">Close</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="muted">No active loans.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

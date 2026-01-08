@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Game Nights · LudoClub{% endblock %}
+{% block content %}
+<section class="panel">
+    <header>
+        <div>
+            <p class="eyebrow">Community calendar</p>
+            <h2>Upcoming game nights</h2>
+        </div>
+        {% if current_user.is_authenticated %}
+            <a class="btn" href="{{ url_for('main.new_game_night') }}">Plan one</a>
+        {% endif %}
+    </header>
+
+    <ul class="timeline">
+        {% for night in nights %}
+            <li>
+                <div class="dot"></div>
+                <div>
+                    <strong>{{ night.title }}</strong>
+                    <span class="sub">{{ night.game.title }} · {{ night.location }}</span>
+                    <p>{{ night.description }}</p>
+                    <span class="label">{{ night.scheduled_for.strftime('%A, %b %d at %H:%M') }}</span>
+                    <div class="meta-row">
+                        <span class="sub">{{ night.attendee_count }} joined</span>
+                        {% if current_user.is_authenticated %}
+                            <form method="post" action="{{ url_for('main.join_game_night', night_id=night.id) }}">
+                                <button class="ghost" type="submit">Join</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+        {% else %}
+            <p class="muted">No nights scheduled yet.</p>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

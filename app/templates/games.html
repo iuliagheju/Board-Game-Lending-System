@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Games · LudoClub{% endblock %}
+{% block content %}
+<section class="panel">
+    <header class="stacked">
+        <div>
+            <p class="eyebrow">Library</p>
+            <h2>Browse board games</h2>
+        </div>
+        <form class="filters" method="get">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by title, mechanism, vibe">
+            <select name="status">
+                <option value="">All</option>
+                <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
+                <option value="borrowed" {% if status_filter == 'borrowed' %}selected{% endif %}>On loan</option>
+            </select>
+            <button class="btn" type="submit">Search</button>
+        </form>
+    </header>
+
+    <div class="card-grid">
+        {% for game in games %}
+            <article class="card">
+                <div class="pill tiny {% if game.available_copies > 0 %}success{% else %}warning{% endif %}">
+                    {% if game.available_copies > 0 %}
+                        {{ game.available_copies }} {% if game.available_copies > 1 %}copies{% else %}copy{% endif %} free
+                    {% else %}
+                        Fully booked
+                    {% endif %}
+                </div>
+                <h3>{{ game.title }}</h3>
+                <p>{{ game.description[:120] }}{% if game.description and game.description|length > 120 %}…{% endif %}</p>
+                <dl>
+                    <div><dt>Players</dt><dd>{{ game.min_players }}-{{ game.max_players or '∞' }}</dd></div>
+                    <div><dt>Duration</dt><dd>{{ game.play_time or '—' }} min</dd></div>
+                    <div><dt>Feel</dt><dd>{{ game.difficulty or 'casual' }}</dd></div>
+                </dl>
+                <footer>
+                    <a class="ghost" href="{{ url_for('main.game_detail', game_id=game.id) }}">Details</a>
+                </footer>
+            </article>
+        {% else %}
+            <p class="muted">No games match your filters.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
